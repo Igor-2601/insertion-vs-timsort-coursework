@@ -1,4 +1,5 @@
 #include "datasets.hpp"
+#include "insertion_stats.hpp"
 #include "sorts.hpp"
 #include <chrono>
 #include <filesystem>
@@ -43,19 +44,19 @@ int main(int argc, char** argv) {
                 auto reference = input;
                 std::sort(reference.begin(), reference.end());
                 auto warm = input;
-                coursework::insertion_sort(warm);
+                coursework::insertionSort(warm.data(), static_cast<int>(warm.size()));
                 warm = input;
                 coursework::timsort(warm, work);
                 // The order follows the methodology: A, then B, same input.
                 const double insertion_us = timed_batch(input, repetitions, [](auto& a) {
-                    coursework::insertion_sort(a);
+                    coursework::insertionSort(a.data(), static_cast<int>(a.size()));
                 });
                 const double timsort_us = timed_batch(input, repetitions, [&](auto& a) {
                     coursework::timsort(a, work);
                 });
                 coursework::Counters ci, ct;
                 auto ai = input, at = input;
-                coursework::insertion_sort<int, true>(ai, &ci);
+                coursework::insertionSortCounted(ai, ci);
                 coursework::timsort<int, true>(at, work, &ct);
                 if (ai != reference || at != reference)
                     throw std::runtime_error("Output differs from std::sort");

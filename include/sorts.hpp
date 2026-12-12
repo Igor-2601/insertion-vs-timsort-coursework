@@ -26,26 +26,26 @@ template<class T, bool Count> struct Operations {
     }
 };
 
-template<class T, bool Count>
-void insertion_range(std::vector<T>& a, std::size_t first, std::size_t last,
-                     Operations<T, Count>& op) {
-    for (std::size_t i = first + 1; i < last; ++i) {
-        T key = a[i];
-        std::size_t j = i;
-        while (j > first && op.less(key, a[j - 1])) {
-            op.write(a[j], a[j - 1]);
-            --j;
+// Insertion sort used for timing. The prefix a[0..i) is already sorted.
+inline void insertionSort(int a[], int n)
+{
+    for (int i = 1; i < n; i++)
+    {
+        int key = a[i];
+        int j = i;
+
+        while (j > 0 && a[j - 1] > key)
+        {
+            a[j] = a[j - 1];
+            j--;
         }
-        op.write(a[j], key);
+
+        a[j] = key;
     }
 }
 
-template<class T, bool Count = false>
-void insertion_sort(std::vector<T>& a, Counters* counters = nullptr) {
-    Operations<T, Count> op{counters};
-    if (a.size() > 1) insertion_range(a, 0, a.size(), op);
-}
-
+// Timsort stores the start and length of each sorted run.
+// The first element after a run is at base + length.
 struct Run { std::size_t base, length; };
 template<class T> struct TimWorkspace {
     std::vector<T> buffer;

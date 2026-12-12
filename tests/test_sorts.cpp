@@ -1,4 +1,5 @@
 #include "datasets.hpp"
+#include "insertion_stats.hpp"
 #include "sorts.hpp"
 #include <iostream>
 #include <stdexcept>
@@ -21,13 +22,16 @@ void check(const std::vector<int>& keys) {
     coursework::TimWorkspace<Item> work;
     work.prepare(input.size());
     coursework::Counters ca, cb;
-    coursework::insertion_sort<Item,true>(a,&ca);
+    coursework::insertionSortCounted(a,ca);
     coursework::timsort<Item,true>(b,work,&cb);
     if (a != expected || b != expected) throw std::runtime_error("Correctness/stability failure");
-    a = input; b = input;
-    coursework::insertion_sort(a);
+    auto plain = keys;
+    coursework::insertionSort(plain.data(), static_cast<int>(plain.size()));
+    for (std::size_t i = 0; i < plain.size(); ++i)
+        if (plain[i] != expected[i].key) throw std::runtime_error("insertionSort failed");
+    b = input;
     coursework::timsort(b,work);
-    if (a != expected || b != expected) throw std::runtime_error("Uncounted path failure");
+    if (b != expected) throw std::runtime_error("Uncounted Timsort failed");
     ++cases;
 }
 int main() {
@@ -52,10 +56,10 @@ int main() {
     for (std::size_t n : {1u,2u,32u,64u,100u,1000u}) {
         auto a = coursework::make_dataset(n,1,0);
         coursework::Counters c;
-        coursework::insertion_sort<int,true>(a,&c);
+        coursework::insertionSortCounted(a,c);
         if (c.comparisons != n-1 || c.writes != n-1) throw std::runtime_error("Best-case counts");
         a = coursework::make_dataset(n,2,0); c = {};
-        coursework::insertion_sort<int,true>(a,&c);
+        coursework::insertionSortCounted(a,c);
         if (c.comparisons != n*(n-1)/2 || c.writes != n*(n-1)/2+n-1)
             throw std::runtime_error("Worst-case counts");
     }
